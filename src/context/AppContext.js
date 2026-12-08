@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import { useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DARK, LIGHT } from "../theme/colors";
+import { DARK, LIGHT, BLUE } from "../theme/colors";
 import { JOBS as SEED } from "../data/jobs";
 
 const KEY = "workpol:state:v1";
@@ -10,7 +10,7 @@ const Ctx = createContext(null);
 export function AppProvider({ children }) {
   const system = useColorScheme();
   const [hydrated, setHydrated] = useState(false);
-  const [themeMode, setThemeMode] = useState("dark");
+  const [themeMode, setThemeMode] = useState("dark"); // dark | light | blue | system
   const [language, setLanguage] = useState("EN");
   const [savedIds, setSavedIds] = useState([]);
   const [appliedIds, setAppliedIds] = useState([]);
@@ -39,7 +39,7 @@ export function AppProvider({ children }) {
   }, [hydrated, themeMode, language, savedIds, appliedIds, alerts, postedJobs, user]);
 
   const resolvedMode = themeMode === "system" ? system || "dark" : themeMode;
-  const colors = resolvedMode === "light" ? LIGHT : DARK;
+  const colors = resolvedMode === "light" ? LIGHT : resolvedMode === "blue" ? BLUE : DARK;
   const toggleDark = useCallback(() => setThemeMode((m) => (m === "dark" ? "light" : "dark")), []);
   const toggleSaved = useCallback((id) => setSavedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])), []);
   const markApplied = useCallback((id) => setAppliedIds((p) => (p.includes(id) ? p : [...p, id])), []);

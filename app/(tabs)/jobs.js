@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { View, Text, TextInput, FlatList, Modal, ScrollView, Switch } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../src/context/AppContext";
 import { REGIONS, INDUSTRIES } from "../../src/data/jobs";
 import JobCard from "../../src/components/JobCard";
@@ -9,6 +10,7 @@ import Button from "../../src/components/Button";
 
 export default function Jobs() {
   const { colors, allJobs } = useApp();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams();
   const [query, setQuery] = useState(typeof params.q === "string" ? params.q : "");
   const [regions, setRegions] = useState([]);
@@ -48,7 +50,7 @@ export default function Jobs() {
         ListEmptyComponent={<View style={{ alignItems: "center", padding: 40 }}><Text style={{ color: colors.text3, marginBottom: 12 }}>No jobs match your filters.</Text><Button title="Clear filters" variant="ghost" onPress={reset} /></View>}
       />
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: 50 }}>
+        <View style={{ flex: 1, backgroundColor: colors.solidBg, paddingTop: 50 }}>
           <ScrollView contentContainerStyle={{ padding: 16 }}>
             <Text style={{ color: colors.text1, fontSize: 22, fontWeight: "800", marginBottom: 16 }}>Filters</Text>
             <Text style={{ color: colors.text3, marginBottom: 8 }}>REGION</Text>
@@ -62,7 +64,7 @@ export default function Jobs() {
               <Switch value={accom} onValueChange={setAccom} trackColor={{ true: colors.red }} />
             </View>
           </ScrollView>
-          <View style={{ flexDirection: "row", gap: 10, padding: 16, paddingBottom: 30 }}>
+          <View style={{ flexDirection: "row", gap: 10, padding: 16, paddingBottom: insets.bottom + 16 }}>
             <Button title="Reset" variant="ghost" style={{ flex: 1 }} onPress={reset} />
             <Button title={`Show ${jobs.length} jobs`} style={{ flex: 2 }} onPress={() => setOpen(false)} />
           </View>

@@ -1,5 +1,6 @@
 import { ScrollView, View, Text, Alert } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useApp } from "../../src/context/AppContext";
 import Tag from "../../src/components/Tag";
@@ -8,12 +9,14 @@ import { estMonthlyNet, formatZl } from "../../src/utils/pay";
 
 export default function JobDetail() {
   const { id } = useLocalSearchParams();
+  const insets = useSafeAreaInsets();
   const { colors, allJobs, savedIds, toggleSaved, appliedIds, markApplied } = useApp();
   const job = allJobs.find((j) => String(j.id) === String(id));
   if (!job) return <View style={{ flex: 1, backgroundColor: colors.bg, padding: 20 }}><Text style={{ color: colors.text1 }}>Job not found.</Text></View>;
 
   const saved = savedIds.includes(job.id);
   const applied = appliedIds.includes(job.id);
+  const barPad = insets.bottom + 14; // keeps buttons above the system navigation bar
   const apply = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     markApplied(job.id);
@@ -28,7 +31,7 @@ export default function JobDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
         <Text style={{ color: colors.text1, fontSize: 24, fontWeight: "800" }}>{job.title}</Text>
         <Text style={{ color: colors.text3, marginVertical: 6 }}>{job.industryIcon}  {job.agency}{job.agencyVerified ? "  ✓ Verified" : "  (unverified)"}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 6 }}>
@@ -63,7 +66,7 @@ export default function JobDetail() {
         {job.highlights.map((h) => <Text key={h} style={{ color: colors.green, marginBottom: 4 }}>✓ {h}</Text>)}
       </ScrollView>
 
-      <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", gap: 10, padding: 16, paddingBottom: 28, backgroundColor: colors.bg2, borderTopWidth: 1, borderColor: colors.border }}>
+      <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", gap: 10, paddingTop: 14, paddingHorizontal: 16, paddingBottom: barPad, backgroundColor: colors.mode === "blue" ? "rgba(255,255,255,0.96)" : colors.bg2, borderTopWidth: 1, borderColor: colors.border }}>
         <Button title={saved ? "★ Saved" : "☆ Save"} variant="secondary" onPress={() => toggleSaved(job.id)} style={{ flex: 1 }} />
         <Button title={applied ? "Applied ✓" : "Apply now →"} onPress={apply} disabled={applied} style={{ flex: 2 }} />
       </View>

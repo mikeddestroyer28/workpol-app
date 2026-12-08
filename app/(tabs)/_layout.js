@@ -6,6 +6,7 @@ export default function TabsLayout() {
   const { colors } = useApp();
   return (
     <Tabs screenOptions={({ route }) => ({
+      sceneStyle: { backgroundColor: colors.bg },
       headerStyle: { backgroundColor: colors.bg2 }, headerTintColor: colors.text1,
       tabBarStyle: { backgroundColor: colors.bg2, borderTopColor: colors.border },
       tabBarActiveTintColor: colors.red, tabBarInactiveTintColor: colors.text3,
