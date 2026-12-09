@@ -14,9 +14,7 @@ export default function JobCard({ job }) {
       <View style={{ flexDirection: "row", marginBottom: 10 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text1, fontSize: 16, fontWeight: "700", marginBottom: 4 }}>{job.title}</Text>
-          <Text style={{ color: colors.text3, fontSize: 12 }}>
-            {job.industryIcon}  {job.agency}{job.agencyVerified ? "  ✓ Verified" : ""}
-          </Text>
+          <Text style={{ color: colors.text3, fontSize: 12 }}>{job.industryIcon}  {job.agency}{job.agencyVerified ? "  ✓ Verified" : ""}</Text>
         </View>
         {job.urgent && <Text style={{ color: colors.red, fontSize: 11, fontWeight: "700" }}>🔥 Urgent</Text>}
       </View>
@@ -33,7 +31,7 @@ export default function JobCard({ job }) {
         <Block label="Est. monthly" val={formatZl(estMonthlyNet(job.payU26))} note="40h/wk take-home" c={colors.red} colors={colors} />
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Text style={{ color: colors.text3, fontSize: 11 }}>Posted {job.posted} · {job.views.toLocaleString()} views</Text>
+        <Text style={{ color: colors.text3, fontSize: 11 }}>Posted {job.posted} · {(job.views || 0).toLocaleString()} views</Text>
         <Button title="View & Apply →" size="sm" onPress={go} />
       </View>
     </Pressable>

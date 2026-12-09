@@ -1,13 +1,19 @@
 import { useState } from "react";
-import { ScrollView, View, Text, Alert } from "react-native";
+import { ScrollView, View, Text, Linking } from "react-native";
+import { router } from "expo-router";
 import { useApp } from "../src/context/AppContext";
 import { PLANS } from "../src/data/jobs";
+import { CONTACT_EMAIL } from "../src/config";
 import Button from "../src/components/Button";
 import Chip from "../src/components/Chip";
 
 export default function Pricing() {
   const { colors } = useApp();
   const [billing, setBilling] = useState("monthly");
+  const act = (p) => {
+    if (p.name === "Starter") router.push("/auth");
+    else Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("WorkPol " + p.name + " plan")}`);
+  };
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
       <Text style={{ color: colors.text1, fontSize: 24, fontWeight: "800" }}>Simple pricing for agencies</Text>
@@ -27,11 +33,9 @@ export default function Pricing() {
               {price === null ? "Custom" : `${price} zł`}<Text style={{ fontSize: 13, color: colors.text3 }}>{price ? " /mo" : ""}</Text>
             </Text>
             <View style={{ marginVertical: 12 }}>
-              {p.features.map((f) => (
-                <Text key={f.text} style={{ color: f.included ? colors.text1 : colors.text4, marginBottom: 5 }}>{f.included ? "✓" : "✕"}  {f.text}</Text>
-              ))}
+              {p.features.map((f) => <Text key={f.text} style={{ color: f.included ? colors.text1 : colors.text4, marginBottom: 5 }}>{f.included ? "✓" : "✕"}  {f.text}</Text>)}
             </View>
-            <Button title={p.cta} variant={p.ctaStyle === "primary" ? "primary" : "secondary"} onPress={() => Alert.alert(p.name, "Billing isn't connected yet — this is a demo.")} />
+            <Button title={p.name === "Starter" ? p.cta : "Contact us to upgrade"} variant={p.ctaStyle === "primary" ? "primary" : "secondary"} onPress={() => act(p)} />
           </View>
         );
       })}

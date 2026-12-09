@@ -15,7 +15,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: "Home", headerTitle: "WorkPol" }} />
       <Tabs.Screen name="jobs" options={{ title: "Jobs", headerTitle: "All Jobs" }} />
       <Tabs.Screen name="match" options={{ title: "AI Match", headerTitle: "AI Match" }} />
-      <Tabs.Screen name="swipe" options={{ title: "Swipe", headerTitle: "Swipe to Apply" }} />
+      <Tabs.Screen name="swipe" options={{ title: "Swipe", headerTitle: "Swipe Jobs" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", headerTitle: "Profile" }} />
     </Tabs>
   );

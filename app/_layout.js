@@ -9,14 +9,8 @@ import { AppProvider, useApp } from "../src/context/AppContext";
 function RootStack() {
   const { colors, resolvedMode } = useApp();
   const insets = useSafeAreaInsets();
-
   const base = resolvedMode === "dark" ? DarkTheme : DefaultTheme;
-  const navTheme = {
-    ...base,
-    colors: { ...base.colors, background: colors.bg, card: colors.bg2, text: colors.text1, border: colors.border, primary: colors.red },
-  };
-
-  // Screens outside the tab bar need space for the Android/iOS system navigation bar
+  const navTheme = { ...base, colors: { ...base.colors, background: colors.bg, card: colors.bg2, text: colors.text1, border: colors.border, primary: colors.red } };
   const padded = { backgroundColor: colors.bg, paddingBottom: insets.bottom };
 
   const content = (
@@ -25,11 +19,12 @@ function RootStack() {
       <Stack screenOptions={{ headerStyle: { backgroundColor: colors.bg2 }, headerTintColor: colors.text1, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="job/[id]" options={{ title: "Job details" }} />
+        <Stack.Screen name="applicants/[jobId]" options={{ title: "Applicants", contentStyle: padded }} />
         <Stack.Screen name="post" options={{ title: "Post a Job", presentation: "modal", contentStyle: padded }} />
         <Stack.Screen name="dashboard" options={{ title: "Agency Dashboard", contentStyle: padded }} />
         <Stack.Screen name="alerts" options={{ title: "Job Alerts", contentStyle: padded }} />
         <Stack.Screen name="pricing" options={{ title: "Pricing", contentStyle: padded }} />
-        <Stack.Screen name="auth" options={{ title: "Sign in", presentation: "modal", contentStyle: padded }} />
+        <Stack.Screen name="auth" options={{ title: "Account", presentation: "modal", contentStyle: padded }} />
       </Stack>
     </ThemeProvider>
   );

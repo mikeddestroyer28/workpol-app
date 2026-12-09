@@ -9,8 +9,8 @@ import Tag from "../../src/components/Tag";
 import { estMonthlyNet, formatZl } from "../../src/utils/pay";
 
 export default function Match() {
-  const { colors, allJobs, toggleSaved, savedIds } = useApp();
-  const [age, setAge] = useState("Under 26");
+  const { colors, allJobs, toggleSaved, savedIds, profile } = useApp();
+  const [age, setAge] = useState(profile?.age_group === "26plus" ? "26 and over" : "Under 26");
   const [region, setRegion] = useState("Any region");
   const [industry, setIndustry] = useState("Any industry");
   const [minPay, setMinPay] = useState(22);
@@ -39,7 +39,7 @@ export default function Match() {
         return { job, score, reasons, explain };
       }).sort((a, b) => b.score - a.score);
       setResults(scored); setLoading(false);
-    }, 1000);
+    }, 700);
   };
 
   const L = ({ t }) => <Text style={{ color: colors.text3, fontSize: 11, marginTop: 14, marginBottom: 8, letterSpacing: 1 }}>{t}</Text>;
@@ -52,11 +52,12 @@ export default function Match() {
       <L t="YOUR AGE" />{row(["Under 26", "26 and over"], age, setAge)}
       <L t="REGION" />{row(["Any region", ...REGIONS.slice(0, 8)], region, setRegion)}
       <L t="INDUSTRY" />{row(["Any industry", ...INDUSTRIES.map((i) => i.name)], industry, setIndustry)}
-      <L t={`MIN HOURLY PAY: ${minPay} zł`} />{row(["20", "22", "25", "28", "30"].map(String), String(minPay), (v) => setMinPay(Number(v)))}
+      <L t={`MIN HOURLY PAY: ${minPay} zł`} />{row(["20", "22", "25", "28", "30"], String(minPay), (v) => setMinPay(Number(v)))}
       <L t="ACCOMMODATION" />{row(["Required", "Own place", "Either"], accom, setAccom)}
       <Button title="Find my matches ✨" size="lg" onPress={run} style={{ marginTop: 18 }} loading={loading} />
 
       {loading && <ActivityIndicator color={colors.red} style={{ marginTop: 24 }} />}
+      {results && results.length === 0 && <Text style={{ color: colors.text3, marginTop: 20 }}>No jobs to match yet.</Text>}
       {results && results.map(({ job, score, reasons, explain }) => (
         <View key={job.id} style={{ backgroundColor: colors.bg2, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 16, marginTop: 14 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -73,7 +74,7 @@ export default function Match() {
           <Text style={{ color: colors.text2, fontSize: 13, lineHeight: 19, marginVertical: 8 }}>{explain}</Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Button title="View & Apply →" size="sm" style={{ flex: 1 }} onPress={() => router.push(`/job/${job.id}`)} />
-            <Button title={savedIds.includes(job.id) ? "★ Saved" : "☆ Save"} size="sm" variant="ghost" onPress={() => toggleSaved(job.id)} />
+            <Button title={savedIds.includes(job.id) ? "★ Saved" : "☆ Save"} size="sm" variant="ghost" onPress={async () => { const r = await toggleSaved(job.id); if (r.error === "login") router.push("/auth"); }} />
           </View>
         </View>
       ))}

@@ -9,7 +9,7 @@ import Chip from "../../src/components/Chip";
 import Button from "../../src/components/Button";
 
 export default function Jobs() {
-  const { colors, allJobs } = useApp();
+  const { colors, allJobs, jobsLoading, jobsError, refreshJobs } = useApp();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams();
   const [query, setQuery] = useState(typeof params.q === "string" ? params.q : "");
@@ -24,7 +24,7 @@ export default function Jobs() {
   const jobs = useMemo(() => allJobs.filter((j) => {
     if (query) {
       const q = query.toLowerCase();
-      if (![j.title, j.industry, j.city, j.agency].some((f) => f.toLowerCase().includes(q))) return false;
+      if (![j.title, j.industry, j.city, j.agency].some((f) => (f || "").toLowerCase().includes(q))) return false;
     }
     if (regions.length && !regions.includes(j.region)) return false;
     if (industries.length && !industries.includes(j.industry)) return false;
@@ -43,9 +43,11 @@ export default function Jobs() {
           style={{ flex: 1, backgroundColor: colors.bg3, color: colors.text1, borderRadius: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border }} />
         <Button title={`Filters${activeCount ? ` (${activeCount})` : ""}`} variant="secondary" onPress={() => setOpen(true)} />
       </View>
+      {jobsError && <Text style={{ color: colors.red, paddingHorizontal: 16, marginBottom: 6 }}>Couldn't refresh: {jobsError}. Pull down to retry.</Text>}
       <Text style={{ color: colors.text3, paddingHorizontal: 16, marginBottom: 6 }}><Text style={{ fontWeight: "700", color: colors.text1 }}>{jobs.length}</Text> jobs found</Text>
       <FlatList
         data={jobs} keyExtractor={(j) => String(j.id)} renderItem={({ item }) => <JobCard job={item} />}
+        refreshing={jobsLoading} onRefresh={refreshJobs}
         contentContainerStyle={{ padding: 16, paddingTop: 6 }}
         ListEmptyComponent={<View style={{ alignItems: "center", padding: 40 }}><Text style={{ color: colors.text3, marginBottom: 12 }}>No jobs match your filters.</Text><Button title="Clear filters" variant="ghost" onPress={reset} /></View>}
       />
